@@ -15,7 +15,7 @@ test("package verifier detects missing and stale planner artifacts", async (t) =
     "late settings",
     "CSS missing",
     "stale bundle",
-    "boot missing",
+    "noisy boot",
   ]) {
     await t.test(defect, async () => {
       const root = await mkdtemp(join(tmpdir(), "mp-package-check-"));
@@ -48,11 +48,11 @@ test("package verifier detects missing and stale planner artifacts", async (t) =
         "manifest.json": JSON.stringify(manifest),
         [prefix + "build-info.json"]: JSON.stringify(metadata),
         [prefix + "main.js"]:
-          'console.info("[MovePlanner][BOOT] fixture-build"); // Move-planner module source loaded',
+          "// fixture-build // Move-planner module source loaded",
         [prefix + "diagnostics.js"]:
-          'console.info("[MovePlanner][BOOT] fixture-build"); // __lichessMovePlannerDebug',
+          "// fixture-build // __lichessMovePlannerDebug",
         [prefix + "settings.js"]:
-          'console.info("[MovePlanner][BOOT] fixture-build"); // ISOLATED settings content script loaded',
+          "// fixture-build // ISOLATED settings content script loaded",
         [prefix + "styles.css"]: "body { --la-planner-css: 1; }",
         "lib/settings.js": "// move_planner",
         "popup/popup.html": '<input data-module="move_planner">',
@@ -66,10 +66,10 @@ test("package verifier detects missing and stale planner artifacts", async (t) =
           "fixture-build",
           "old-build",
         );
-      if (defect === "boot missing")
+      if (defect === "noisy boot")
         files[prefix + "main.js"] = files[prefix + "main.js"].replace(
-          "[MovePlanner][BOOT]",
-          "no boot",
+          "// fixture-build",
+          'console.info("[MovePlanner][BOOT] fixture-build");',
         );
       try {
         for (const [path, body] of Object.entries(files)) {
@@ -77,7 +77,7 @@ test("package verifier detects missing and stale planner artifacts", async (t) =
           await writeFile(join(root, path), body);
         }
         if (defect === "none")
-          assert.equal((await verifyPackage(root)).bootBanners, 3);
+          assert.equal((await verifyPackage(root)).bootBanners, 0);
         else await assert.rejects(verifyPackage(root));
       } finally {
         await rm(root, { recursive: true, force: true });

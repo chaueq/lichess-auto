@@ -252,7 +252,7 @@ export class Diagnostics {
     lifecycleState: "BOOTING",
     enabled: null,
   };
-  private verbose = true;
+  private verbose = false;
   onEvent: ((event: DiagnosticEvent) => void) | undefined;
   onState: (() => void) | undefined;
   constructor(
@@ -300,7 +300,9 @@ export class Diagnostics {
         this.errors.push(event);
         if (this.errors.length > 100) this.errors.shift();
       }
-      if (this.verbose || level !== "DEBUG") {
+      // Expected lifecycle/input warnings belong in the diagnostic history,
+      // not Chrome's extension Errors page. Actual failures remain visible.
+      if (this.verbose || level === "ERROR") {
         try {
           this.sink(event);
         } catch {
@@ -452,7 +454,7 @@ export class Diagnostics {
   setVerbose(enabled: boolean) {
     this.verbose = enabled;
     this.onState?.();
-    this.log("INFO", "BOOT", "Console DEBUG verbosity changed", {
+    this.log("INFO", "BOOT", "Console diagnostics verbosity changed", {
       enabled,
       bufferAlwaysRecordsDebug: true,
     });

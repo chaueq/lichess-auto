@@ -1,7 +1,8 @@
 # Capturing a real Chrome/Lichess failure
 
 Load **`dist/lichess-auto`**, not its parent `dist` directory. This is an unpacked
-diagnostic build. Logging is enabled by default. Diagnostic controls appear inside the Move Planner
+diagnostic build. History is retained in memory; routine console logging is off by default.
+Actual planner errors still reach the console. Diagnostic controls appear inside the Move Planner
 tab when its native Chat/Notes panel is available. No source edits are needed.
 
 1. Open `chrome://extensions`, enable Developer mode, and reload Lichess Auto
@@ -11,9 +12,9 @@ tab when its native Chat/Notes panel is available. No source edits are needed.
    **Preserve log**, and enable all log levels, including **Verbose**.
 4. Reload the Lichess tab. Reloading the extension alone does not reattach its
    document-start loader hook to an already initialized game.
-5. Confirm `[MovePlanner][BOOT]` appears. The first statement in each of the three
-   planner bundles emits this banner with a version/build identifier. Structured
-   events identify MAIN or ISOLATED execution; both should be present.
+5. Run `window.__lichessMovePlannerDebug.status()` to check the build identifier
+   and lifecycle state. There are no unconditional console startup banners.
+   The diagnostic dump retains startup events from MAIN and ISOLATED execution.
 6. Run this read-only check; it never sends a move:
 
    ```js
@@ -47,7 +48,7 @@ DOM but cannot inspect Lichess's private page objects. For the normal complete
 report use **top**. No floating toolbar is created when the planner pane is absent,
 the module is disabled, or controller capture fails.
 
-If there is **no API and no BOOT banner** after reloading the tab, send
+If there is **no API** after reloading the tab, send
 the errors shown for this extension on `chrome://extensions`, the unpacked path
 you loaded, and Console startup errors. Code that Chrome never loads cannot
 export its own diagnostic report. Do not send the private player URL suffix;
@@ -55,14 +56,15 @@ the automatic dump redacts it.
 
 ## Controls and contents
 
-Maximum logging is already enabled. To restore it after changing verbosity:
+For a temporary console trace, enable routine output in the current page:
 
 ```js
 window.__lichessMovePlannerDebug.setVerbose(true)
 ```
 
-`setVerbose(false)` suppresses DEBUG console output only; the buffer still records
-it. `status()`, `board()`, and `scenarios()` provide smaller read-only views.
+`setVerbose(false)` restores quiet mode: DEBUG, INFO and WARN stay in the buffer,
+and actual ERROR events still reach the console. Reloading also restores quiet mode.
+`status()`, `board()`, and `scenarios()` provide smaller read-only views.
 `clear()` clears buffered events/errors without changing plans. Do not clear
 before capturing a failure, since startup events are useful.
 
@@ -143,8 +145,8 @@ Use Node 24 or newer. Run `npm run format:check`, `npm run lint`,
 `npm run typecheck`, `npm test`, and `npm run test:browser`.
 `npm run build` generates bundles. `npm run package` rebuilds and verifies the
 unpacked extension; `node scripts/verify-package.mjs` rechecks an existing package.
-Packaging fails for missing registration/artifacts, wrong startup order, absent
-BOOT banners, stale build identifiers, missing CSS/settings metadata, or icons.
+Packaging fails for missing registration/artifacts, wrong startup order, leftover
+unconditional BOOT banners, stale build identifiers, missing CSS/settings metadata, or icons.
 
 Unit tests cover bounded buffers, JSON/cycle/DOM handling, errors, state reporting,
 truthful self-tests, duplicate instances, deduplication, redaction, and broken

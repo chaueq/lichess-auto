@@ -55,7 +55,13 @@ body{margin:16px;background:#262421;color:white;font-family:sans-serif}.round{di
 <script type="module">site.asset=Object.freeze({url:x=>x,jsModule:()=>'/assets/test-round.js',loadEsm:async(name,opts)=>{const mod=await import('/assets/test-round.js');return mod.initModule(opts.init)},loadEsmPage:async name=>{const mod=await import('/assets/test-round.js');return mod.initModule()}});site.asset.loadEsmPage('round');</script></body></html>`;
 try {
   await context.route("https://lichess.org/**", async (route) => {
-    if (route.request().url().endsWith("/assets/test-round.js"))
+    const path = new URL(route.request().url()).pathname;
+    if (path.startsWith("/@/") || path === "/analysis")
+      await route.fulfill({
+        contentType: "text/html",
+        body: "<!doctype html><html><body><main>Non-game page</main></body></html>",
+      });
+    else if (route.request().url().endsWith("/assets/test-round.js"))
       await route.fulfill({ contentType: "text/javascript", body: fixtureJs });
     else
       await route.fulfill({
@@ -128,9 +134,59 @@ try {
     checks.filter((check) => check.result !== "PASS"),
     [],
   );
-  assert.ok(
-    consoleLines.some((line) => line.startsWith("[MovePlanner][BOOT]")),
+  assert.deepEqual(
+    consoleLines.filter((line) => line.startsWith("[MovePlanner]")),
+    [],
+    "normal startup and self-test must not write routine diagnostics to console",
   );
+  const nonGame = await context.newPage();
+  const nonGameOutput = [];
+  nonGame.on("console", (message) => {
+    if (message.text().startsWith("[MovePlanner]"))
+      nonGameOutput.push({ type: message.type(), text: message.text() });
+  });
+  for (const path of ["/@/chaueq", "/analysis"]) {
+    nonGameOutput.length = 0;
+    await nonGame.goto(`https://lichess.org${path}`);
+    await nonGame.waitForFunction(
+      () =>
+        window.__lichessMovePlannerDebug?.status().lifecycleState ===
+        "UNSUPPORTED PAGE",
+    );
+    assert.deepEqual(nonGameOutput, []);
+    await nonGame.evaluate(() => {
+      window.__lichessMovePlannerDebug.setVerbose(true);
+      window.dispatchEvent(
+        new PromiseRejectionEvent("unhandledrejection", {
+          promise: Promise.resolve(),
+          reason: new Error("unrelated site failure"),
+        }),
+      );
+    });
+    // Exercise all three startup probes on the exact profile-page regression.
+    await nonGame.waitForTimeout(path.startsWith("/@/") ? 15200 : 2200);
+    const dump = await nonGame.evaluate(() =>
+      window.__lichessMovePlannerDebug.dump(),
+    );
+    assert.deepEqual(
+      dump.events.filter((event) => ["WARN", "ERROR"].includes(event.level)),
+      [],
+    );
+    assert.deepEqual(
+      nonGameOutput.filter((event) =>
+        ["warning", "error"].includes(event.type),
+      ),
+      [],
+    );
+    assert.equal(await nonGame.locator(".la-planner-tab").count(), 0);
+    assert.ok(
+      dump.events.some((event) => event.message === "Startup diagnostics"),
+    );
+    await nonGame.evaluate(() =>
+      window.__lichessMovePlannerDebug.setVerbose(false),
+    );
+  }
+  await nonGame.close();
   assert.match(
     await page.locator("#la-mp-diagnostics").textContent(),
     /Diagnostics · READY/,

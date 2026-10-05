@@ -224,6 +224,8 @@ test("diagnostics mount inside the pane, can be hidden, and never float without 
     () => {},
   );
   const render = mountIndicator(diag);
+  assert.equal(document.querySelector("#la-mp-diagnostics"), null);
+  diag.setVerbose(true);
   const box = document.querySelector("#la-mp-diagnostics")!;
   assert.equal(box.closest(".la-plans"), h.pane());
   assert.equal((box as HTMLElement).style.position, "");

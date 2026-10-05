@@ -29,8 +29,11 @@ export function inspectDOM() {
   return results;
 }
 export function routeReport(ctrl?: Round, path = location.pathname) {
-  const match =
-    /^\/([a-zA-Z0-9]{8})(?:[a-zA-Z0-9]{4})?(?:\/(white|black))?\/?$/.exec(path);
+  const match = /^\/analysis\/?$/.test(path)
+    ? null
+    : /^\/([a-zA-Z0-9]{8})(?:[a-zA-Z0-9]{4})?(?:\/(white|black))?\/?$/.exec(
+        path,
+      );
   const data = ctrl?.data;
   const supportedPath = !!match;
   const reason = !match

@@ -34,11 +34,8 @@ await build({
   outdir: "modules/move-planner",
   legalComments: "eof",
   define: { __MP_BUILD__: JSON.stringify(metadata) },
-  // Intentionally retain logs in this unpacked diagnostic build. This statement
-  // executes before any bundled imports/initializers, including logger startup.
-  banner: {
-    js: `console.info("[MovePlanner][BOOT] Content script bundle executing", ${JSON.stringify(metadata)});`,
-  },
+  // Keep every bundle identifiable even when its runtime metadata is tree-shaken.
+  banner: { js: `// Move Planner build: ${metadata.buildId}` },
 });
 await writeFile(
   "modules/move-planner/build-info.json",

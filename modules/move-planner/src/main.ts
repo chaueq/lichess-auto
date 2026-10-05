@@ -109,31 +109,35 @@ function start() {
   log("DEBUG", "LIFECYCLE", "MutationObserver created", {
     purpose: "Board discovery, replacements, controls remount, offline class",
   });
-  diagnostics()?.bind(() => ({
-    url: location.href,
-    readyState: document.readyState,
-    enabled,
-    route: routeReport(ctrl),
-    board: inspectDOM(),
-    capabilities: capabilities(ctrl),
-    ui: inspectUI(),
-    bootstrap: bootstrapReport(),
-    instanceId: attached?.instanceId ?? null,
-    boardBinding: attached?.bindingId ?? null,
-    listeners: {
-      domObserver: observing,
-      moveObserver: !!attached && observing && ctrl?.redraw === attached.redraw,
-      arrowInput: !!attached && arrowHookInstalled(attached.cg),
-      middleMouse: !!attached && attached.ui.listenersActive(),
-      navigation: observing,
-    },
-    scenarios: planner?.diagnosticState().scenarios ?? [],
-    scheduler: planner?.diagnosticState().scheduler ?? { initialized: false },
-    lastKnownFen: planner?.diagnosticState().lastKnownFen ?? null,
-    lastKnownMove: planner?.diagnosticState().lastKnownMove ?? null,
-    discovery: { attempts, elapsedMs: Math.round(performance.now() - boot) },
-    failure,
-  }));
+  diagnostics()?.bind(() => {
+    const state = planner?.diagnosticState();
+    return {
+      url: location.href,
+      readyState: document.readyState,
+      enabled,
+      route: routeReport(ctrl),
+      board: inspectDOM(),
+      capabilities: capabilities(ctrl),
+      ui: inspectUI(),
+      bootstrap: bootstrapReport(),
+      instanceId: attached?.instanceId ?? null,
+      boardBinding: attached?.bindingId ?? null,
+      listeners: {
+        domObserver: observing,
+        moveObserver:
+          !!attached && observing && ctrl?.redraw === attached.redraw,
+        arrowInput: !!attached && arrowHookInstalled(attached.cg),
+        middleMouse: !!attached && attached.ui.listenersActive(),
+        navigation: observing,
+      },
+      scenarios: state?.scenarios ?? [],
+      scheduler: state?.scheduler ?? { initialized: false },
+      lastKnownFen: state?.lastKnownFen ?? null,
+      lastKnownMove: state?.lastKnownMove ?? null,
+      discovery: { attempts, elapsedMs: Math.round(performance.now() - boot) },
+      failure,
+    };
+  });
   function queue(reason: string) {
     reasons.add(reason);
     if (queued) return;
@@ -192,7 +196,7 @@ function start() {
         route = routeReport(ctrl);
       change(
         "dom-discovery",
-        board ? "DEBUG" : "WARN",
+        "DEBUG",
         "BOARD",
         "Board and UI target discovery",
         { lookups: dom },
@@ -204,13 +208,7 @@ function start() {
         "Private API capability report",
         caps,
       );
-      change(
-        "route",
-        route.supported ? "INFO" : "WARN",
-        "ROUTE",
-        "Route/playability evaluation",
-        route,
-      );
+      change("route", "INFO", "ROUTE", "Route/playability evaluation", route);
       const structure = JSON.stringify([dom.board, dom.chatTabs, dom.panel]);
       if (
         mutationCount &&

@@ -111,20 +111,11 @@ if (root.__lichessMovePlannerDiagnosticsInternal) {
   window.addEventListener("error", pageError);
   window.addEventListener("unhandledrejection", (event) => {
     const error = event.reason;
-    // Record unknown-origin rejections separately as context, never misattribute
-    // arbitrary Lichess/site errors as planner failures.
+    // Only observe planner failures. Unrelated page errors belong to Lichess.
     if (/move-planner/.test(error?.stack ?? "")) {
       diag.error("GLOBAL", "unhandled planner promise rejection", error);
       diag.setLifecycle("ERROR", "Unhandled module promise rejection");
-    } else
-      diag.change(
-        "page-rejection",
-        "WARN",
-        "ERROR",
-        "Page promise rejection (origin unconfirmed)",
-        { error },
-        5000,
-      );
+    }
   });
   // Passive raw gestures remain visible even if Chessground/controller binding fails.
   for (const type of [
@@ -146,8 +137,9 @@ if (root.__lichessMovePlannerDiagnosticsInternal) {
           board = target.matches("cg-board")
             ? target
             : target.querySelector("cg-board");
+        const state = diag.status();
         const box = board?.getBoundingClientRect(),
-          orientation = diag.status().capabilities?.orientation;
+          orientation = state.capabilities?.orientation;
         let square: string | null = null;
         if (
           box?.width &&
@@ -169,7 +161,7 @@ if (root.__lichessMovePlannerDiagnosticsInternal) {
           square,
           isTrusted: e.isTrusted,
           defaultPrevented: e.defaultPrevented,
-          plannerBound: diag.status().listeners?.arrowInput ?? false,
+          plannerBound: state.listeners?.arrowInput ?? false,
         });
       },
       { capture: true, passive: true },
@@ -183,19 +175,23 @@ if (root.__lichessMovePlannerDiagnosticsInternal) {
   });
   diag.log("INFO", "BOOT", "Debug API exposed", {
     namespace: "window.__lichessMovePlannerDebug",
-    consoleDebugDefault: true,
+    consoleDebugDefault: false,
     bufferCapacity: 1200,
   });
   document.dispatchEvent(new Event("lichess-auto:planner-diagnostics-request"));
   // Bounded startup probes, not a polling/initialization dependency. They also
-  // expose total failure of the planner bundle and refresh the fallback badge.
+  // expose total failure of the planner bundle and refresh in-tab controls.
   const timers = [2000, 5000, 15000].map((delay) =>
     setTimeout(() => {
       try {
         const s = diag.status();
         renderIndicator();
         diag.log(
-          s.lifecycleState === "READY" ? "INFO" : "WARN",
+          s.lifecycleState === "READY" ||
+            !s.route?.supportedPath ||
+            s.enabled === false
+            ? "INFO"
+            : "WARN",
           "BOOT",
           "Startup diagnostics",
           {
@@ -221,7 +217,8 @@ if (root.__lichessMovePlannerDiagnosticsInternal) {
           );
         } else if (
           !s.capabilities?.controllerReference &&
-          s.route?.supportedPath
+          s.route?.supportedPath &&
+          s.enabled !== false
         )
           diag.change(
             "missing-controller",

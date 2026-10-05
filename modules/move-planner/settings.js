@@ -1,8 +1,8 @@
-console.info("[MovePlanner][BOOT] Content script bundle executing", {"version":"1.0.1","buildId":"1.0.1+diag.89e6eec5a28c","builtAt":"2026-10-05T23:01:10.936Z","mode":"unpacked-diagnostic","diagnostics":true});
+// Move Planner build: 1.0.1+diag.1ade1a5602f5
 "use strict";
 (() => {
   // <define:__MP_BUILD__>
-  var define_MP_BUILD_default = { version: "1.0.1", buildId: "1.0.1+diag.89e6eec5a28c", builtAt: "2026-10-05T23:01:10.936Z", mode: "unpacked-diagnostic", diagnostics: true };
+  var define_MP_BUILD_default = { version: "1.0.1", buildId: "1.0.1+diag.1ade1a5602f5", builtAt: "2026-10-05T23:12:10.807Z", mode: "unpacked-diagnostic", diagnostics: true };
 
   // modules/move-planner/src/diagnostics.ts
   var BUILD = typeof define_MP_BUILD_default === "undefined" ? {
@@ -185,7 +185,7 @@ console.info("[MovePlanner][BOOT] Content script bundle executing", {"version":"
       lifecycleState: "BOOTING",
       enabled: null
     };
-    verbose = true;
+    verbose = false;
     onEvent;
     onState;
     log(level, category, message, data = {}) {
@@ -214,7 +214,7 @@ console.info("[MovePlanner][BOOT] Content script bundle executing", {"version":"
           this.errors.push(event);
           if (this.errors.length > 100) this.errors.shift();
         }
-        if (this.verbose || level !== "DEBUG") {
+        if (this.verbose || level === "ERROR") {
           try {
             this.sink(event);
           } catch {
@@ -347,7 +347,7 @@ console.info("[MovePlanner][BOOT] Content script bundle executing", {"version":"
     setVerbose(enabled) {
       this.verbose = enabled;
       this.onState?.();
-      this.log("INFO", "BOOT", "Console DEBUG verbosity changed", {
+      this.log("INFO", "BOOT", "Console diagnostics verbosity changed", {
         enabled,
         bufferAlwaysRecordsDebug: true
       });
@@ -485,7 +485,9 @@ console.info("[MovePlanner][BOOT] Content script bundle executing", {"version":"
     return results;
   }
   function routeReport(ctrl, path = location.pathname) {
-    const match = /^\/([a-zA-Z0-9]{8})(?:[a-zA-Z0-9]{4})?(?:\/(white|black))?\/?$/.exec(path);
+    const match = /^\/analysis\/?$/.test(path) ? null : /^\/([a-zA-Z0-9]{8})(?:[a-zA-Z0-9]{4})?(?:\/(white|black))?\/?$/.exec(
+      path
+    );
     const data = ctrl?.data;
     const supportedPath = !!match;
     const reason = !match ? "Path does not match an 8-character game ID or 12-character player URL" : !ctrl ? "Round controller not captured" : !data ? "Round controller has no data" : data.player?.spectator ? "Spectator board" : data.local ? "Local/analysis board" : data.game?.variant?.key !== "standard" ? `Unsupported variant: ${String(data.game?.variant?.key)}` : !["white", "black"].includes(data.player?.color) ? "Player color could not be resolved" : ![

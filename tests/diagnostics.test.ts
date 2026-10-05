@@ -12,6 +12,29 @@ import { DEFAULT_POSITION } from "chess.js";
 
 const logger = (limit = 1200) =>
   new Diagnostics("MAIN", BUILD, limit, () => {});
+test("console diagnostics are opt-in, while history and real errors remain available", () => {
+  const output: string[] = [];
+  const d = new Diagnostics("MAIN", BUILD, 50, (event) =>
+    output.push(event.level),
+  );
+  for (const level of ["DEBUG", "INFO", "WARN"] as const)
+    d.log(level, "TEST", "routine event");
+  assert.deepEqual(output, []);
+  assert.equal(d.dump().events.length, 3);
+  d.error("TEST", "real failure", new Error("failed"));
+  assert.deepEqual(output, ["ERROR"]);
+  assert.equal(d.dump().errors.length, 1);
+  d.setVerbose(true);
+  output.length = 0;
+  for (const level of ["DEBUG", "INFO", "WARN"] as const)
+    d.log(level, "TEST", "verbose event");
+  assert.deepEqual(output, ["DEBUG", "INFO", "WARN"]);
+  d.setVerbose(false);
+  output.length = 0;
+  d.log("WARN", "TEST", "retained silently");
+  assert.deepEqual(output, []);
+  assert.equal(d.dump().events.at(-1).message, "retained silently");
+});
 test("diagnostic event buffer and retained errors are bounded independently", () => {
   const d = logger(10);
   for (let i = 0; i < 150; i++) d.log("ERROR", "TEST", "event", { i });
@@ -83,6 +106,7 @@ test("broken console and snapshot provider cannot throw into the planner", () =>
   d.bind(() => {
     throw new Error("snapshot failed");
   });
+  d.setVerbose(true);
   assert.doesNotThrow(() => d.log("DEBUG", "TEST", "test"));
   assert.equal(d.status().snapshotError.message, "snapshot failed");
   assert.ok(d.dump().errors.length > 0);

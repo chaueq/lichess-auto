@@ -47,8 +47,8 @@ export async function verifyPackage(root = "dist/lichess-auto") {
   for (const path of ["main.js", "diagnostics.js", "settings.js"]) {
     const source = await read(`modules/move-planner/${path}`);
     assert.ok(
-      source.startsWith('console.info("[MovePlanner][BOOT]'),
-      `${path}: immediate BOOT banner missing`,
+      !source.startsWith('console.info("[MovePlanner][BOOT]'),
+      `${path}: unconditional console BOOT banner remains`,
     );
     assert.ok(
       source.includes(metadata.buildId),
@@ -81,7 +81,7 @@ export async function verifyPackage(root = "dist/lichess-auto") {
     diagnostics: true,
     mainWorld: true,
     isolatedWorld: true,
-    bootBanners: 3,
+    bootBanners: 0,
     css: true,
     settings: true,
     icons: true,

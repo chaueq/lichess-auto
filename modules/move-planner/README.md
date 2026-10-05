@@ -1,6 +1,7 @@
 # Move planner
 
-This unpacked build includes diagnostics enabled by default. See
+This unpacked build retains diagnostics in memory, with routine console output
+disabled by default and genuine errors still reported. See
 [the diagnostic capture guide](DIAGNOSTICS.md) for the in-tab diagnostics, self-test,
 and exact JSON export command for real-browser failures.
 

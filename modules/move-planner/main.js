@@ -1,4 +1,4 @@
-console.info("[MovePlanner][BOOT] Content script bundle executing", {"version":"1.0.1","buildId":"1.0.1+diag.89e6eec5a28c","builtAt":"2026-10-05T23:01:10.936Z","mode":"unpacked-diagnostic","diagnostics":true});
+// Move Planner build: 1.0.1+diag.1ade1a5602f5
 "use strict";
 (() => {
   // modules/move-planner/src/log.ts
@@ -429,7 +429,9 @@ console.info("[MovePlanner][BOOT] Content script bundle executing", {"version":"
     return results;
   }
   function routeReport(ctrl, path = location.pathname) {
-    const match = /^\/([a-zA-Z0-9]{8})(?:[a-zA-Z0-9]{4})?(?:\/(white|black))?\/?$/.exec(path);
+    const match = /^\/analysis\/?$/.test(path) ? null : /^\/([a-zA-Z0-9]{8})(?:[a-zA-Z0-9]{4})?(?:\/(white|black))?\/?$/.exec(
+      path
+    );
     const data = ctrl?.data;
     const supportedPath = !!match;
     const reason = !match ? "Path does not match an 8-character game ID or 12-character player URL" : !ctrl ? "Round controller not captured" : !data ? "Round controller has no data" : data.player?.spectator ? "Spectator board" : data.local ? "Local/analysis board" : data.game?.variant?.key !== "standard" ? `Unsupported variant: ${String(data.game?.variant?.key)}` : !["white", "black"].includes(data.player?.color) ? "Player color could not be resolved" : ![
@@ -5470,31 +5472,34 @@ console.info("[MovePlanner][BOOT] Content script bundle executing", {"version":"
     log("DEBUG", "LIFECYCLE", "MutationObserver created", {
       purpose: "Board discovery, replacements, controls remount, offline class"
     });
-    diagnostics()?.bind(() => ({
-      url: location.href,
-      readyState: document.readyState,
-      enabled,
-      route: routeReport(ctrl),
-      board: inspectDOM(),
-      capabilities: capabilities(ctrl),
-      ui: inspectUI(),
-      bootstrap: bootstrapReport(),
-      instanceId: attached?.instanceId ?? null,
-      boardBinding: attached?.bindingId ?? null,
-      listeners: {
-        domObserver: observing,
-        moveObserver: !!attached && observing && ctrl?.redraw === attached.redraw,
-        arrowInput: !!attached && arrowHookInstalled(attached.cg),
-        middleMouse: !!attached && attached.ui.listenersActive(),
-        navigation: observing
-      },
-      scenarios: planner?.diagnosticState().scenarios ?? [],
-      scheduler: planner?.diagnosticState().scheduler ?? { initialized: false },
-      lastKnownFen: planner?.diagnosticState().lastKnownFen ?? null,
-      lastKnownMove: planner?.diagnosticState().lastKnownMove ?? null,
-      discovery: { attempts, elapsedMs: Math.round(performance.now() - boot) },
-      failure
-    }));
+    diagnostics()?.bind(() => {
+      const state = planner?.diagnosticState();
+      return {
+        url: location.href,
+        readyState: document.readyState,
+        enabled,
+        route: routeReport(ctrl),
+        board: inspectDOM(),
+        capabilities: capabilities(ctrl),
+        ui: inspectUI(),
+        bootstrap: bootstrapReport(),
+        instanceId: attached?.instanceId ?? null,
+        boardBinding: attached?.bindingId ?? null,
+        listeners: {
+          domObserver: observing,
+          moveObserver: !!attached && observing && ctrl?.redraw === attached.redraw,
+          arrowInput: !!attached && arrowHookInstalled(attached.cg),
+          middleMouse: !!attached && attached.ui.listenersActive(),
+          navigation: observing
+        },
+        scenarios: state?.scenarios ?? [],
+        scheduler: state?.scheduler ?? { initialized: false },
+        lastKnownFen: state?.lastKnownFen ?? null,
+        lastKnownMove: state?.lastKnownMove ?? null,
+        discovery: { attempts, elapsedMs: Math.round(performance.now() - boot) },
+        failure
+      };
+    });
     function queue(reason) {
       reasons.add(reason);
       if (queued) return;
@@ -5550,7 +5555,7 @@ console.info("[MovePlanner][BOOT] Content script bundle executing", {"version":"
         const board = document.querySelector(SELECTORS.board), dom = inspectDOM(), caps = capabilities(ctrl), route = routeReport(ctrl);
         change(
           "dom-discovery",
-          board ? "DEBUG" : "WARN",
+          "DEBUG",
           "BOARD",
           "Board and UI target discovery",
           { lookups: dom }
@@ -5562,13 +5567,7 @@ console.info("[MovePlanner][BOOT] Content script bundle executing", {"version":"
           "Private API capability report",
           caps
         );
-        change(
-          "route",
-          route.supported ? "INFO" : "WARN",
-          "ROUTE",
-          "Route/playability evaluation",
-          route
-        );
+        change("route", "INFO", "ROUTE", "Route/playability evaluation", route);
         const structure = JSON.stringify([dom.board, dom.chatTabs, dom.panel]);
         if (mutationCount && (structure !== lastStructure || performance.now() - lastMutationReport > 5e3)) {
           log("DEBUG", "LIFECYCLE", "Aggregated DOM mutations", {
