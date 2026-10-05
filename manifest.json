@@ -7,8 +7,18 @@
         "storage",
         "unlimitedStorage"
     ],
-
     "content_scripts": [
+        {
+            "matches": [
+                "https://lichess.org/*"
+            ],
+            "js": [
+                "modules/move-planner/diagnostics.js",
+                "modules/move-planner/main.js"
+            ],
+            "run_at": "document_start",
+            "world": "MAIN"
+        },
         {
             "matches": [
                 "https://lichess.org/*"
@@ -16,15 +26,24 @@
             "js": [
                 "lib/settings.js",
                 "lib/modules.js",
-
+                "modules/move-planner/settings.js"
+            ],
+            "run_at": "document_start",
+            "css": [
+                "modules/move-planner/styles.css"
+            ]
+        },
+        {
+            "matches": [
+                "https://lichess.org/*"
+            ],
+            "js": [
                 "modules/rating-stakes/api.js",
                 "modules/rating-stakes/lichess_params.js",
                 "modules/rating-stakes/calc.js",
                 "modules/rating-stakes/interface.js",
                 "modules/rating-stakes/main.js",
-                
                 "modules/claim-victory/main.js",
-                
                 "modules/computer-analysis/main.js"
             ],
             "css": [
@@ -32,20 +51,18 @@
             ]
         }
     ],
-
     "action": {
         "default_popup": "popup/popup.html"
     },
-
     "options_ui": {
         "page": "settings/settings.html",
         "open_in_tab": true
     },
-
     "icons": {
         "16": "icons/16.png",
         "48": "icons/48.png",
         "64": "icons/64.png",
         "128": "icons/128.png"
-    }
+    },
+    "minimum_chrome_version": "111"
 }

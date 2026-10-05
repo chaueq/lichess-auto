@@ -1,0 +1,204 @@
+/* Diagnostic marker: verifies that manifest CSS reached this document. */
+body {
+  --la-planner-css: 1;
+}
+/* Third tab uses the native tab strip; native content remains Lichess-owned. */
+.mchat.la-planner-selected > .mchat__content:not(.la-plans) {
+  display: none !important;
+}
+.mchat.la-planner-selected
+  > .mchat__tabs
+  > .mchat__tab-active:not(.la-planner-tab) {
+  background: transparent !important;
+  color: var(--c-font-page, #888);
+}
+.mchat > .la-plans[hidden] {
+  display: none !important;
+}
+.mchat > .la-plans {
+  padding: 0.6rem;
+  gap: 0.6rem;
+  overflow-y: auto;
+  min-height: 0;
+  font-size: 0.9em;
+}
+.la-plans h3 {
+  margin: 0.4rem 0;
+  font-size: 1em;
+  font-weight: 600;
+}
+.la-line {
+  border-bottom: 1px solid var(--c-border, #8884);
+  padding: 0.45rem 0;
+}
+.la-line > summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+.la-line > summary strong {
+  margin-inline-end: auto;
+}
+.la-line-count,
+.la-line-status,
+.la-line-preview {
+  font-size: 0.85em;
+  opacity: 0.8;
+}
+.la-line-status {
+  display: block;
+  margin: 0.25rem 0;
+}
+.la-line-current > summary strong {
+  font-size: 1.05em;
+}
+.la-line .la-line-preview {
+  margin: 0.3rem 0;
+  flex-basis: 100%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.la-line:not([open]) > summary > .la-line-preview {
+  display: block;
+  content-visibility: visible;
+}
+.la-line[open] > summary > .la-line-preview {
+  display: none;
+}
+.la-line-moves {
+  list-style: none;
+  padding: 0;
+  margin: 0.3rem 0;
+  counter-reset: move;
+}
+.la-line-moves li {
+  padding: 0.15rem 0;
+  overflow-wrap: anywhere;
+}
+.la-line-moves li:not(.la-any-reply):not(.la-line-empty)::before {
+  counter-increment: move;
+  content: counter(move) ". ";
+  opacity: 0.6;
+}
+.la-line-moves .la-any-reply {
+  padding-inline-start: 1rem;
+  font-size: 0.85em;
+  opacity: 0.7;
+}
+.la-line-empty {
+  line-height: 1.5;
+  opacity: 0.8;
+}
+.la-remove-line {
+  margin-inline-start: 0.2rem;
+  padding: 0.1rem 0.4rem;
+  font: inherit;
+  cursor: pointer;
+  color: inherit;
+  background: transparent;
+  border: 0;
+}
+.la-new-line {
+  width: 100%;
+  padding: 0.45rem;
+  font: inherit;
+  cursor: pointer;
+  color: inherit;
+  background: var(--c-bg-zebra, #8881);
+  border: 1px solid var(--c-border, #8884);
+}
+.la-plans button:focus-visible,
+.la-plans summary:focus-visible,
+.la-planner-tab:focus-visible {
+  outline: 2px solid var(--c-primary, #3692e7);
+  outline-offset: 1px;
+}
+.la-planner-help,
+.la-planner-diagnostics {
+  font-size: 0.85em;
+  line-height: 1.5;
+}
+.la-planner-help summary,
+.la-planner-diagnostics summary {
+  cursor: pointer;
+}
+.la-planner-help p,
+.la-planner-diagnostics p {
+  margin: 0.4rem 0;
+}
+.la-planner-diagnostics button {
+  font: inherit;
+  margin: 0.25rem 0.35rem 0.25rem 0;
+  cursor: pointer;
+}
+.la-line-conflict {
+  margin: 0;
+  padding: 0.4rem;
+  border-inline-start: 2px solid var(--c-warn, #c90);
+}
+.cg-wrap > svg.la-plan-arrows {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 6;
+  overflow: visible;
+}
+.la-plan-arrows path {
+  fill: none;
+  stroke: #69ac49;
+  stroke-width: 0.14;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.8;
+}
+.la-plan-arrows.la-preview path {
+  stroke: #4b9ddd;
+}
+.la-plan-toast {
+  position: fixed;
+  top: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 200;
+  max-width: min(90vw, 32rem);
+  padding: 0.6rem 1rem;
+  border: 1px solid #a3d160;
+  border-radius: 0.4rem;
+  background: #252923;
+  color: #f3f3f3;
+  box-shadow: 0 2px 8px #0005;
+  pointer-events: none;
+  font: 0.875rem/1.4 sans-serif;
+}
+.la-plan-toast[hidden] {
+  display: none;
+}
+.la-plan-promotion {
+  border: 1px solid #a3d160;
+  border-radius: 0.4rem;
+  padding: 1rem;
+  max-width: min(90vw, 28rem);
+  background: #252923;
+  color: #f3f3f3;
+  font: 1rem/1.4 sans-serif;
+}
+.la-plan-promotion::backdrop {
+  background: #0005;
+}
+.la-plan-promotion p {
+  margin: 0 0 0.6rem;
+}
+.la-plan-promotion button {
+  margin: 0.2rem;
+  padding: 0.5rem 0.7rem;
+  cursor: pointer;
+}
+.la-plan-promotion button:focus-visible {
+  outline: 2px solid #a3d160;
+}
