@@ -1,4 +1,4 @@
-// Move Planner build: 1.0.1+diag.1ade1a5602f5
+// Move Planner build: 1.0.1+diag.2b4aa0c23200
 "use strict";
 (() => {
   // modules/move-planner/src/log.ts
@@ -429,15 +429,15 @@
     return results;
   }
   function routeReport(ctrl, path = location.pathname) {
-    const match = /^\/analysis\/?$/.test(path) ? null : /^\/([a-zA-Z0-9]{8})(?:[a-zA-Z0-9]{4})?(?:\/(white|black))?\/?$/.exec(
+    const match = /^\/analysis\/?$/.test(path) ? null : /^\/(?:game\/)?([a-zA-Z0-9]{8})([a-zA-Z0-9]{4})?(?:\/(white|black))?\/?$/.exec(
       path
     );
     const data = ctrl?.data;
     const supportedPath = !!match;
-    const reason = !match ? "Path does not match an 8-character game ID or 12-character player URL" : !ctrl ? "Round controller not captured" : !data ? "Round controller has no data" : data.player?.spectator ? "Spectator board" : data.local ? "Local/analysis board" : data.game?.variant?.key !== "standard" ? `Unsupported variant: ${String(data.game?.variant?.key)}` : !["white", "black"].includes(data.player?.color) ? "Player color could not be resolved" : ![
+    const reason = !match ? "Path is not a supported game URL (/<id> or /game/<id>)" : !ctrl ? "Round controller not captured" : !data ? "Round controller has no data" : data.player?.spectator ? "Spectator board" : data.local ? "Local/analysis board" : data.game?.variant?.key !== "standard" ? `Unsupported variant: ${String(data.game?.variant?.key)}` : !["white", "black"].includes(data.player?.color) ? "Player color could not be resolved" : ![
       data.game?.id,
       data.game?.id + (data.player?.id ?? "")
-    ].includes(path.split("/")[1]) ? "Route does not match captured game/player" : typeof ctrl.isPlaying !== "function" ? "round.isPlaying is unavailable" : !ctrl.isPlaying() ? "Round controller reports game not playable" : !(data.game?.status?.id < 30) ? "Game status is finished or unavailable" : ctrl.redirecting ? "Round controller is redirecting" : null;
+    ].includes(match[1] + (match[2] ?? "")) ? "Route does not match captured game/player" : typeof ctrl.isPlaying !== "function" ? "round.isPlaying is unavailable" : !ctrl.isPlaying() ? "Round controller reports game not playable" : !(data.game?.status?.id < 30) ? "Game status is finished or unavailable" : ctrl.redirecting ? "Round controller is redirecting" : null;
     return {
       url: location.href,
       path,

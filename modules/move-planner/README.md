@@ -5,6 +5,10 @@ disabled by default and genuine errors still reported. See
 [the diagnostic capture guide](DIAGNOSTICS.md) for the in-tab diagnostics, self-test,
 and exact JSON export command for real-browser failures.
 
+Game routes support both `/game/<id>` and the legacy `/<id>` form, including
+12-character player URLs and optional `/white` or `/black` suffixes. The captured
+controller must still match the game and, when present, the private player ID.
+
 Draw normal right-drag Lichess arrows to enter a plan. Later arrows use the pieces'
 **planned** locations. Consecutive own-color moves imply any legal opponent reply
 between them. Draw an opponent arrow to require that particular reply.

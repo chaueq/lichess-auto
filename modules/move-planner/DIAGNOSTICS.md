@@ -1,5 +1,27 @@
 # Capturing a real Chrome/Lichess failure
 
+## `/game/` route compatibility fix (2026-11-29)
+
+A user report showed a successfully captured controller, enabled settings and a
+present board/native chat panel, but `UNSUPPORTED PAGE` at `/game/<player-id>`.
+The route matcher accepted only legacy `/<id>` URLs; its identity check also
+assumed the first segment was the ID. Both now support the `/game/` prefix while
+preserving game/player identity validation, spectator/variant exclusions and
+private-suffix redaction. The settings eligibility expression was aligned too.
+
+Regression tests reproduced the route and settings failures before the fix.
+The packaged browser flow now starts on `/game/<player-id>` and exercises
+planning/execution there, rejects navigation to another game's prefixed route,
+and returns to the legacy route without duplicate UI. Opening-deadline tests
+also use the prefixed route. Live-site verification remains network-blocked;
+the original failure is established by the supplied status report.
+
+That report identified an older loaded `1.0.0` build. After installing the fixed
+`1.0.1` package, reload the extension and then the game tab. Verify `status().build`
+matches the package's `modules/move-planner/build-info.json`.
+
+## Capturing diagnostics
+
 Load **`dist/lichess-auto`**, not its parent `dist` directory. This is an unpacked
 diagnostic build. History is retained in memory; routine console logging is off by default.
 Actual planner errors still reach the console. Diagnostic controls appear inside the Move Planner

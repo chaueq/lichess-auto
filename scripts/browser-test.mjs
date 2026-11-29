@@ -79,7 +79,8 @@ try {
   page.on("pageerror", (e) => errors.push(e.message));
   const consoleLines = [];
   page.on("console", (message) => consoleLines.push(message.text()));
-  await page.goto("https://lichess.org/abcdefgh1234/");
+  // Regression: current player URLs use /game/<id>; legacy URLs remain valid.
+  await page.goto("https://lichess.org/game/abcdefgh1234/");
   await page.locator(".la-planner-tab").waitFor();
   await page.waitForFunction(
     () => window.__lichessMovePlannerDebug.status().lifecycleState === "READY",
@@ -510,7 +511,7 @@ try {
   await page.setViewportSize({ width: 1100, height: 800 });
 
   await page.evaluate(() => {
-    history.pushState({}, "", "/ijklmnop1234/");
+    history.pushState({}, "", "/game/ijklmnop1234/");
     document.body.append(document.createElement("span"));
   });
   await page.locator(".la-plans").waitFor({ state: "detached" });
@@ -753,7 +754,7 @@ try {
   const openingPage = await context.newPage();
   openingPage.on("pageerror", (e) => errors.push(e.message));
   const setupOpening = async () => {
-    await openingPage.goto("https://lichess.org/abcdefgh1234/");
+    await openingPage.goto("https://lichess.org/game/abcdefgh1234/");
     await openingPage.locator(".la-planner-tab").waitFor();
     return openingPage.evaluate(() => {
       const ctrl = window.fixture.ctrl;

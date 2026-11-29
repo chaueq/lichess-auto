@@ -8,6 +8,7 @@ import {
   sendRoundMove,
 } from "../modules/move-planner/src/adapter";
 import { PlannerUI } from "../modules/move-planner/src/ui";
+import { routeReport } from "../modules/move-planner/src/inspection";
 import { appendArrow, createScenario } from "../modules/move-planner/src/model";
 import {
   captureRound,
@@ -76,6 +77,56 @@ function round() {
   };
   return { ctrl, chess, sent, move };
 }
+
+test("legacy and /game routes preserve game/player identity checks and execution", () => {
+  const page = dom();
+  const h = round();
+  for (const prefix of ["/", "/game/"]) {
+    for (const token of ["abcdefgh", "abcdefgh1234"]) {
+      for (const suffix of ["", "/", "/white", "/black/"]) {
+        const path = prefix + token + suffix;
+        page.reconfigure({ url: "https://lichess.org" + path });
+        assert.equal(routeReport(h.ctrl).supported, true, path);
+        assert.equal(routeReport().gameId, "abcdefgh", path);
+        const state = readRound(h.ctrl)!;
+        assert.equal(state.ready, true, path);
+        sendRoundMove(h.ctrl, "e2e4", state);
+        assert.deepEqual(h.sent.at(-1), ["e2", "e4"]);
+      }
+    }
+    for (const token of [
+      "ijklmnop1234",
+      "abcdefgh9999",
+      "abcdefghi",
+      "abcdefgh12345",
+    ]) {
+      const path = prefix + token;
+      assert.equal(routeReport(h.ctrl, path).supported, false, path);
+      assert.equal(readRound(h.ctrl, path), null, path);
+    }
+  }
+  for (const path of [
+    "/analysis",
+    "/@/chaueq",
+    "/game/",
+    "/game/abcdefgh1234/analysis",
+  ]) {
+    assert.equal(routeReport(h.ctrl, path).supported, false, path);
+  }
+  page.reconfigure({ url: "https://lichess.org/game/abcdefgh1234" });
+  const valid = readRound(h.ctrl)!;
+  page.reconfigure({ url: "https://lichess.org/game/abcdefgh9999" });
+  assert.throws(
+    () => sendRoundMove(h.ctrl, "e2e4", valid),
+    /Live position changed/,
+  );
+  page.reconfigure({ url: "https://lichess.org/game/abcdefgh1234" });
+  h.ctrl.data.player.spectator = true;
+  assert.equal(readRound(h.ctrl), null);
+  h.ctrl.data.player.spectator = false;
+  h.ctrl.data.game.variant.key = "atomic";
+  assert.equal(readRound(h.ctrl), null);
+});
 
 test("round adapter reconstructs full FEN from confirmed history, not piece DOM", () => {
   dom();
@@ -476,6 +527,33 @@ test("settings use canonical storage, migrate popup prefs, preserve URL regex an
     ),
     true,
   );
+  for (const path of [
+    "/game/abcdefgh1234",
+    "/game/abcdefgh",
+    "/game/abcdefgh/black/",
+    "/abcdefgh/white",
+  ])
+    assert.equal(
+      settings.modules.move_planner.url_match.test(
+        "https://lichess.org" + path,
+      ),
+      true,
+      path,
+    );
+  for (const path of [
+    "/analysis",
+    "/@/chaueq",
+    "/game/abcdefghi",
+    "/game/abcdefgh12345",
+    "/game/abcdefgh/analysis",
+  ])
+    assert.equal(
+      settings.modules.move_planner.url_match.test(
+        "https://lichess.org" + path,
+      ),
+      false,
+      path,
+    );
   vm.runInContext(
     'chrome.storage.local.get = async () => { throw new Error("offline") }; console = { warn() {} };',
     context,

@@ -178,6 +178,8 @@ test("private player URL suffix, query strings and credential fields are redacte
   const data = serializable({
     url: "https://lichess.org/abcdefgh1234?token=secret",
     path: "/abcdefgh1234/",
+    gameUrl: "https://lichess.org/game/abcdefgh1234?token=secret",
+    gamePath: "/game/abcdefgh1234/",
     token: "secret",
   });
   assert.ok(!JSON.stringify(data).includes("1234"));

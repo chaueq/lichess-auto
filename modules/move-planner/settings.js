@@ -1,8 +1,8 @@
-// Move Planner build: 1.0.1+diag.1ade1a5602f5
+// Move Planner build: 1.0.1+diag.2b4aa0c23200
 "use strict";
 (() => {
   // <define:__MP_BUILD__>
-  var define_MP_BUILD_default = { version: "1.0.1", buildId: "1.0.1+diag.1ade1a5602f5", builtAt: "2026-10-05T23:12:10.807Z", mode: "unpacked-diagnostic", diagnostics: true };
+  var define_MP_BUILD_default = { version: "1.0.1", buildId: "1.0.1+diag.2b4aa0c23200", builtAt: "2026-11-29T12:04:02.519Z", mode: "unpacked-diagnostic", diagnostics: true };
 
   // modules/move-planner/src/diagnostics.ts
   var BUILD = typeof define_MP_BUILD_default === "undefined" ? {
@@ -485,15 +485,15 @@
     return results;
   }
   function routeReport(ctrl, path = location.pathname) {
-    const match = /^\/analysis\/?$/.test(path) ? null : /^\/([a-zA-Z0-9]{8})(?:[a-zA-Z0-9]{4})?(?:\/(white|black))?\/?$/.exec(
+    const match = /^\/analysis\/?$/.test(path) ? null : /^\/(?:game\/)?([a-zA-Z0-9]{8})([a-zA-Z0-9]{4})?(?:\/(white|black))?\/?$/.exec(
       path
     );
     const data = ctrl?.data;
     const supportedPath = !!match;
-    const reason = !match ? "Path does not match an 8-character game ID or 12-character player URL" : !ctrl ? "Round controller not captured" : !data ? "Round controller has no data" : data.player?.spectator ? "Spectator board" : data.local ? "Local/analysis board" : data.game?.variant?.key !== "standard" ? `Unsupported variant: ${String(data.game?.variant?.key)}` : !["white", "black"].includes(data.player?.color) ? "Player color could not be resolved" : ![
+    const reason = !match ? "Path is not a supported game URL (/<id> or /game/<id>)" : !ctrl ? "Round controller not captured" : !data ? "Round controller has no data" : data.player?.spectator ? "Spectator board" : data.local ? "Local/analysis board" : data.game?.variant?.key !== "standard" ? `Unsupported variant: ${String(data.game?.variant?.key)}` : !["white", "black"].includes(data.player?.color) ? "Player color could not be resolved" : ![
       data.game?.id,
       data.game?.id + (data.player?.id ?? "")
-    ].includes(path.split("/")[1]) ? "Route does not match captured game/player" : typeof ctrl.isPlaying !== "function" ? "round.isPlaying is unavailable" : !ctrl.isPlaying() ? "Round controller reports game not playable" : !(data.game?.status?.id < 30) ? "Game status is finished or unavailable" : ctrl.redirecting ? "Round controller is redirecting" : null;
+    ].includes(match[1] + (match[2] ?? "")) ? "Route does not match captured game/player" : typeof ctrl.isPlaying !== "function" ? "round.isPlaying is unavailable" : !ctrl.isPlaying() ? "Round controller reports game not playable" : !(data.game?.status?.id < 30) ? "Game status is finished or unavailable" : ctrl.redirecting ? "Round controller is redirecting" : null;
     return {
       url: location.href,
       path,

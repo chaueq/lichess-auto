@@ -31,13 +31,13 @@ export function inspectDOM() {
 export function routeReport(ctrl?: Round, path = location.pathname) {
   const match = /^\/analysis\/?$/.test(path)
     ? null
-    : /^\/([a-zA-Z0-9]{8})(?:[a-zA-Z0-9]{4})?(?:\/(white|black))?\/?$/.exec(
+    : /^\/(?:game\/)?([a-zA-Z0-9]{8})([a-zA-Z0-9]{4})?(?:\/(white|black))?\/?$/.exec(
         path,
       );
   const data = ctrl?.data;
   const supportedPath = !!match;
   const reason = !match
-    ? "Path does not match an 8-character game ID or 12-character player URL"
+    ? "Path is not a supported game URL (/<id> or /game/<id>)"
     : !ctrl
       ? "Round controller not captured"
       : !data
@@ -53,7 +53,7 @@ export function routeReport(ctrl?: Round, path = location.pathname) {
                 : ![
                       data.game?.id,
                       data.game?.id + (data.player?.id ?? ""),
-                    ].includes(path.split("/")[1])
+                    ].includes(match[1] + (match[2] ?? ""))
                   ? "Route does not match captured game/player"
                   : typeof ctrl.isPlaying !== "function"
                     ? "round.isPlaying is unavailable"
