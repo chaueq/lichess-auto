@@ -30,6 +30,23 @@
 
             <div class="module-list">
                 <article class="module-card">
+                    <div class="module-icon module-icon--analysis" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" focusable="false"><path d="M4 18 10 12 14 16 20 4m-6 0h6v6"/></svg>
+                    </div>
+                    <label class="module-copy" for="move_planner">
+                        <span class="module-name">Move planner</span>
+                        <span class="module-description">Draw arrows to plan moves. Middle-click the board to save an alternative.</span>
+                    </label>
+                    <div class="module-control">
+                        <span class="module-state" data-state-for="move_planner">On</span>
+                        <label class="switch" aria-label="Toggle Move planner">
+                            <input id="move_planner" data-module="move_planner" type="checkbox" role="switch">
+                            <span class="switch-track" aria-hidden="true"></span>
+                        </label>
+                    </div>
+                </article>
+
+                <article class="module-card">
                     <div class="module-icon" aria-hidden="true">
                         <svg viewBox="0 0 24 24" focusable="false">
                             <path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.64 5.64l2.12 2.12m8.48 8.48 2.12 2.12m0-12.72-2.12 2.12M7.76 16.24l-2.12 2.12"/>
@@ -103,6 +120,7 @@
         </footer>
     </main>
 
+    <script src="../lib/settings.js"></script>
     <script src="popup.js"></script>
 </body>
 </html>
