@@ -1,8 +1,8 @@
-// Move Planner build: 1.0.1+diag.2b4aa0c23200
+// Move Planner build: 1.0.1+diag.02b1cba4762c
 "use strict";
 (() => {
   // <define:__MP_BUILD__>
-  var define_MP_BUILD_default = { version: "1.0.1", buildId: "1.0.1+diag.2b4aa0c23200", builtAt: "2026-11-29T12:04:02.519Z", mode: "unpacked-diagnostic", diagnostics: true };
+  var define_MP_BUILD_default = { version: "1.0.1", buildId: "1.0.1+diag.02b1cba4762c", builtAt: "2026-11-29T12:27:11.696Z", mode: "unpacked-diagnostic", diagnostics: true };
 
   // modules/move-planner/src/diagnostics.ts
   var BUILD = typeof define_MP_BUILD_default === "undefined" ? {

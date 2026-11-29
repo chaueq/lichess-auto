@@ -47,16 +47,26 @@ const context = await chromium.launchPersistentContext(profile, {
   viewport: { width: 1100, height: 800 },
 });
 const errors = [];
+const ratingRequests = [];
 const html = `<!doctype html><html><head><style>${css}\n${boardCss}\n
 body{margin:16px;background:#262421;color:white;font-family:sans-serif}.round{display:grid;grid-template-columns:280px 1fr;gap:20px}.round__app{display:grid;grid-template-columns:480px 220px;gap:16px}.mchat{display:flex;flex-direction:column;height:600px;min-height:0;background:#302e2c}.mchat__tabs{display:flex}.mchat__tab{flex:1;padding:0.5em 0.4em;border:0;color:inherit;background:transparent;cursor:pointer}.mchat__tab-active{background:#403e3c}.mchat__content{display:flex;flex-direction:column;flex:1;min-height:0;background:#403e3c;overflow:hidden}.mchat__content textarea{flex:1}.mchat input,.mchat textarea{font:inherit;color:inherit;background:transparent;border:1px solid #8885}.mchat__messages{flex:1}.cg-wrap{width:480px;height:480px}.rcontrols{align-self:center}.native{height:40px}.rclock{font-size:30px}.la-plans{z-index:10}</style></head>
 <body><main class="round">${chatMarkup}<div class="round__app"><div class="main-board"><div class="cg-wrap"></div></div><div class="rcontrols"><div class="rclock">05:00</div><button class="native">Controls</button></div></div></main>
+<aside class="game__meta"><div class="setup"><span>Blitz</span></div><div class="player white"><a class="user-link" href="/@/WhiteFixture">WhiteFixture</a></div><div class="player black"><a class="user-link" href="/@/BlackFixture">BlackFixture</a></div></aside>
 <script id="page-init-data" type="application/json">{}</script>
 <script>window.site=window.site||{};site.asset={loadEsm:async(name,opts)=>{const mod=await import('/assets/test-round.js');return mod.initModule(opts.init)}};</script>
 <script type="module">site.asset=Object.freeze({url:x=>x,jsModule:()=>'/assets/test-round.js',loadEsm:async(name,opts)=>{const mod=await import('/assets/test-round.js');return mod.initModule(opts.init)},loadEsmPage:async name=>{const mod=await import('/assets/test-round.js');return mod.initModule()}});site.asset.loadEsmPage('round');</script></body></html>`;
 try {
   await context.route("https://lichess.org/**", async (route) => {
     const path = new URL(route.request().url()).pathname;
-    if (path.startsWith("/@/") || path === "/analysis")
+    if (path.startsWith("/api/user/")) {
+      ratingRequests.push(path);
+      await route.fulfill({
+        contentType: "application/json",
+        body: JSON.stringify({
+          perf: { glicko: { rating: 1500, deviation: 60 } },
+        }),
+      });
+    } else if (path.startsWith("/@/") || path === "/analysis")
       await route.fulfill({
         contentType: "text/html",
         body: "<!doctype html><html><body><main>Non-game page</main></body></html>",
@@ -81,6 +91,19 @@ try {
   page.on("console", (message) => consoleLines.push(message.text()));
   // Regression: current player URLs use /game/<id>; legacy URLs remain valid.
   await page.goto("https://lichess.org/game/abcdefgh1234/");
+  await page.locator(".player.black .estimates").waitFor();
+  assert.deepEqual(ratingRequests, [
+    "/api/user/WhiteFixture/perf/blitz",
+    "/api/user/BlackFixture/perf/blitz",
+  ]);
+  for (const color of ["white", "black"]) {
+    const estimates = page.locator(`.player.${color} .estimates`);
+    assert.equal(await estimates.count(), 1);
+    assert.match(
+      await estimates.innerText(),
+      /^\s*\+\d+ \/ [±+\-]?\d+ \/ -\d+$/,
+    );
+  }
   await page.locator(".la-planner-tab").waitFor();
   await page.waitForFunction(
     () => window.__lichessMovePlannerDebug.status().lifecycleState === "READY",
@@ -625,6 +648,8 @@ try {
 
   // Reopen this page after the navigation-cleanup assertions to test copy failure.
   await page.goto("https://lichess.org/abcdefgh1234/");
+  await page.locator(".player.black .estimates").waitFor();
+  assert.equal(await page.locator(".player .estimates").count(), 2);
   await page.locator(".la-planner-tab").click();
   await page.locator("#la-mp-diagnostics summary").click();
   // Clipboard failure remains visible and captured without breaking diagnostics.

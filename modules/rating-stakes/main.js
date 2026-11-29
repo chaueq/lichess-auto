@@ -1,12 +1,14 @@
 (async () => {
     const module_name = 'rating_stakes';
     if(await isModuleEnabled(module_name) && await isModuleApplicable(module_name)) {
-        const game_type = document.querySelector('div.setup>span').innerText.trim().toLowerCase();
+        const setup = document.querySelector('div.setup>span');
         const white = document.querySelector('div.player.white>a.user-link');
         const black = document.querySelector('div.player.black>a.user-link');
-        if (white === null || black === null) {
+        if (setup === null || white === null || black === null) {
             return;
         }
+        const game_type = setup.textContent.trim().toLowerCase();
+        if (!game_type) return;
         const white_user = white.href.replace(/^(https:\/\/lichess\.org)?\/@\//, '');
         const black_user = black.href.replace(/^(https:\/\/lichess\.org)?\/@\//, '');
 
